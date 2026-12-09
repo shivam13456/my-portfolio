@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { nav, person } from "@/lib/content";
+import { scrollToHref } from "@/components/SmoothScroll";
 
 export function Header() {
   const headerRef = useRef<HTMLElement>(null);
@@ -37,46 +38,43 @@ export function Header() {
     setFolded(false);
     window.clearTimeout(closeTimer.current);
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    closeTimer.current = window.setTimeout(() => setMounted(false), reduce ? 0 : 560);
+    closeTimer.current = window.setTimeout(() => setMounted(false), reduce ? 0 : 480);
   };
   closeMenuRef.current = closeMenu;
 
   const follow = (href: string) => (event: { preventDefault: () => void }) => {
     event.preventDefault();
     document.body.style.overflow = "";
-    const target = document.querySelector(href);
-    if (target) {
-      const top = target.getBoundingClientRect().top + window.scrollY - 80;
-      window.scrollTo({ top: Math.max(0, top) });
-    }
+    window.__lenis?.start();
+    scrollToHref(href, -72);
     history.replaceState(null, "", href);
     closeMenu();
-    requestAnimationFrame(() => {
-      const next = document.querySelector(href);
-      if (!next) return;
-      const top = next.getBoundingClientRect().top + window.scrollY - 80;
-      window.scrollTo({ top: Math.max(0, top) });
-    });
   };
 
   useEffect(() => {
     let frame = 0;
+    const readY = () => window.__lenis?.scroll ?? window.scrollY ?? 0;
+
     const onScroll = () => {
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(() => {
-        const y = window.scrollY;
+        const y = readY();
         const height = document.documentElement.scrollHeight - window.innerHeight;
         const value = height > 0 ? Math.min(1, y / height) : 0;
         if (barRef.current) barRef.current.style.transform = `scaleX(${value})`;
-        headerRef.current?.classList.toggle("scrolled", y > 8);
+        headerRef.current?.classList.toggle("scrolled", y > 24);
       });
     };
 
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
+    const lenis = window.__lenis;
+    const onLenis = () => onScroll();
+    lenis?.on("scroll", onLenis);
     return () => {
       cancelAnimationFrame(frame);
       window.removeEventListener("scroll", onScroll);
+      lenis?.off("scroll", onLenis);
     };
   }, []);
 
@@ -84,7 +82,6 @@ export function Header() {
     if (!mounted) return;
     const previous = document.body.style.overflow;
     document.body.style.overflow = "hidden";
-
     const onKey = (event: KeyboardEvent) => {
       if (event.key === "Escape") closeMenuRef.current();
     };
@@ -99,42 +96,25 @@ export function Header() {
 
   useEffect(() => {
     const onResize = () => {
-      if (window.innerWidth >= 700) closeMenuRef.current();
+      if (window.innerWidth >= 900) closeMenuRef.current();
     };
     window.addEventListener("resize", onResize);
     return () => window.removeEventListener("resize", onResize);
   }, []);
 
-  const burger = (
-    <span className="burger" aria-hidden="true">
-      <span />
-      <span />
-      <span />
-    </span>
-  );
-  const burgerOpen = (
-    <span className="burger" aria-hidden="true">
-      <span />
-      <span />
-      <span />
-    </span>
-  );
-
   const menu = (
     <div id="site-menu" className={folded ? "menu open" : "menu"} role="dialog" aria-modal="true" aria-label="Menu">
-      <div className="menu-sheet" style={{ pointerEvents: "auto" }}>
+      <div className="menu-sheet">
         <div className="menu-bar">
-          <a className="brand" href="#top" onClick={follow("#top")}>
+          <a className="brand" href="#home" onClick={follow("#home")}>
             {person.firstName}
           </a>
-          <button
-            type="button"
-            className="menu-toggle open"
-            aria-label="Close menu"
-            style={{ pointerEvents: "auto" }}
-            onClick={closeMenu}
-          >
-            {burgerOpen}
+          <button type="button" className="menu-toggle open" aria-label="Close menu" onClick={closeMenu}>
+            <span className="burger" aria-hidden="true">
+              <span />
+              <span />
+              <span />
+            </span>
           </button>
         </div>
         <nav className="menu-links" aria-label="Mobile">
@@ -145,9 +125,6 @@ export function Header() {
             </a>
           ))}
         </nav>
-        <p className="menu-foot">
-          {person.level} · {person.company}
-        </p>
       </div>
     </div>
   );
@@ -156,13 +133,15 @@ export function Header() {
     <header className={mounted ? "header open" : "header"} ref={headerRef}>
       <div className="progress" ref={barRef} aria-hidden="true" />
       <div className="wrap header-inner">
-        <a className="brand" href="#top" onClick={follow("#top")}>
-          <span className="brand-full">{person.name}</span>
-          <span className="brand-short">{person.firstName}</span>
+        <a className="brand" href="#home" onClick={follow("#home")} aria-label={person.name}>
+          <span className="brand-stack">
+            <span>{person.firstName.toUpperCase()}</span>
+            <span>{person.lastName.toUpperCase()}</span>
+          </span>
         </a>
-        <nav className="nav-links" aria-label="Primary">
+        <nav className="nav-links" aria-label="Main">
           {nav.map((item) => (
-            <a key={item.href} href={item.href}>
+            <a key={item.href} href={item.href} onClick={follow(item.href)}>
               {item.label}
             </a>
           ))}
@@ -175,7 +154,11 @@ export function Header() {
           aria-label="Open menu"
           onClick={openMenu}
         >
-          {burger}
+          <span className="burger" aria-hidden="true">
+            <span />
+            <span />
+            <span />
+          </span>
         </button>
       </div>
       {mounted ? createPortal(menu, document.body) : null}

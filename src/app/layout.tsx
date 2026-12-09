@@ -1,14 +1,6 @@
 import type { Metadata, Viewport } from "next";
-import { Montserrat } from "next/font/google";
 import { person, profiles } from "@/lib/content";
 import "./globals.css";
-
-const montserrat = Montserrat({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-  variable: "--font-sans",
-  display: "swap",
-});
 
 const description =
   "Shivam Tiwari is a software development engineer. He builds assessment platforms, learning systems, payments, and real-time games with Next.js, Node.js, and Socket.io.";
@@ -34,8 +26,8 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#f3ece3",
-  colorScheme: "light",
+  themeColor: "#050505",
+  colorScheme: "dark",
   width: "device-width",
   initialScale: 1,
 };
@@ -52,14 +44,14 @@ const jsonLd = {
     name: person.company,
   },
   sameAs: profiles.map((profile) => profile.href),
-  knowsAbout: ["Next.js", "React", "Node.js", "Socket.io", "MongoDB", "MySQL", "AWS S3"],
+  knowsAbout: ["Next.js", "React", "Node.js", "Socket.io", "MongoDB", "AWS", "Razorpay"],
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${montserrat.variable} antialiased motion`}>
+    <html lang="en" className="antialiased motion">
       <body>
-        <a className="skip" href="#top">
+        <a className="skip" href="#home">
           Skip to content
         </a>
         <script
@@ -67,7 +59,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
         <noscript>
-          <style>{`[data-reveal],[data-reveal] > div{opacity:1!important;transform:none!important}`}</style>
+          <style>{`.particle-fallback{opacity:1!important}[data-reveal]{opacity:1!important;transform:none!important}`}</style>
         </noscript>
         {children}
       </body>

@@ -8,10 +8,6 @@ export const person = {
   email: "shivamti2222@gmail.com",
   phone: "+916393732647",
   phoneDisplay: "+91 63937 32647",
-  /**
-   * Drop a portrait at public/portrait.jpg, then set this to true.
-   * A 3:4 crop, face in the upper half, works best.
-   */
   hasPortrait: true,
 };
 
@@ -21,9 +17,11 @@ export const profiles: { label: string; href: string }[] = [
 ];
 
 export const nav = [
-  { href: "#work", label: "Work" },
+  { href: "#home", label: "Home" },
   { href: "#about", label: "About" },
-  { href: "#experience", label: "Experience" },
+  { href: "#service", label: "Service" },
+  { href: "#work", label: "Project" },
+  { href: "#play", label: "Play" },
   { href: "#contact", label: "Contact" },
 ];
 
@@ -108,6 +106,32 @@ export const projects: Project[] = [
     stack: ["Node.js", "Express", "MongoDB", "MySQL"],
   },
   {
+    id: "razorpay",
+    name: "Razorpay Integration",
+    context: "Payments · Orders · Webhooks",
+    period: "2025 – Now",
+    summary:
+      "Payment flows for the institute. Orders create cleanly, webhooks settle status, and nobody has to reconcile every transaction by hand.",
+    points: [
+      "Checkout and order creation with server-side Razorpay verification.",
+      "Webhook handlers with idempotent status updates.",
+    ],
+    stack: ["Node.js", "Express", "Razorpay", "Webhooks", "MongoDB"],
+  },
+  {
+    id: "deploy",
+    name: "Deployment",
+    context: "Docker · AWS · Production ops",
+    period: "2025 – Now",
+    summary:
+      "Getting services from a laptop to something that stays up. Containers, load balancing, and the ops that keep exams and courses online.",
+    points: [
+      "Dockerized services across local, staging, and production.",
+      "AWS ALB routing for the assessment platform under exam load.",
+    ],
+    stack: ["Docker", "AWS ALB", "PM2", "Node.js", "CI/CD"],
+  },
+  {
     id: "ludo",
     name: "Real-Time Multiplayer Ludo",
     context: "NMS Games · Live play",
@@ -119,6 +143,81 @@ export const projects: Project[] = [
       "Fair-play and difficulty controls, player data in Prisma, and a real-time leaderboard.",
     ],
     stack: ["React", "Node.js", "Socket.io", "Prisma"],
+  },
+];
+
+export const services = [
+  {
+    num: "01",
+    title: "Assessment Systems",
+    points: [
+      "Timed exams with auto-save, auto-submit, and section scoring",
+      "Remote proctoring with MediaPipe evidence capture",
+      "Results, practice, and post-exam admissions flows",
+      "70+ REST APIs for candidates, admins, and counseling",
+    ],
+    blurb:
+      "I build examination platforms that stay up under load — from registration through proctoring to results.",
+  },
+  {
+    num: "02",
+    title: "LMS & Content",
+    points: [
+      "Course publishing workflows for institutes",
+      "Secure video and file storage on AWS S3",
+      "ICPC and learning module pipelines",
+      "Admin tools counselors can actually use",
+    ],
+    blurb:
+      "Course and video systems that turn publishing into a repeatable product operation.",
+  },
+  {
+    num: "03",
+    title: "Payments & Webhooks",
+    points: [
+      "Razorpay checkout and order creation",
+      "Webhook verification and reconciliation",
+      "Idempotent payment status updates",
+      "Server-side verification before fulfillment",
+    ],
+    blurb:
+      "Payment paths that settle cleanly so finance and product are not reconciling by hand.",
+  },
+  {
+    num: "04",
+    title: "APIs & Realtime",
+    points: [
+      "Node.js / Express REST contracts",
+      "Socket.io for live exam and game state",
+      "JWT, RBAC, and role-split admin desks",
+      "URL shorteners and internal tooling",
+    ],
+    blurb:
+      "Backends that product and counseling can ship against — clear modules, logging, and live sync.",
+  },
+  {
+    num: "05",
+    title: "Deployment & Ops",
+    points: [
+      "Dockerized services for consistent builds",
+      "AWS ALB routing under real exam load",
+      "PM2 process management and staging paths",
+      "Release habits that survive production",
+    ],
+    blurb:
+      "The last mile from a finished build to something students and teams can rely on.",
+  },
+  {
+    num: "06",
+    title: "Full-Stack Product",
+    points: [
+      "Next.js and React frontends",
+      "MongoDB and MySQL data layers",
+      "End-to-end ownership from API to UI",
+      "EdTech and realtime game domains",
+    ],
+    blurb:
+      "I stay with a product until it is running — auth, media, payments, and the screens people touch.",
   },
 ];
 
@@ -163,8 +262,7 @@ export const roles: Role[] = [
     company: "NMS Games Pvt. Ltd.",
     title: "Software Developer Intern",
     period: "Jul 2024 – Aug 2024",
-    summary:
-      "Rebuilt the company site in React and Express, and added admin notifications.",
+    summary: "Rebuilt the company site in React and Express, and added admin notifications.",
     points: [
       "Responsive marketing site with the contact path wired through the server.",
       "Admin notifications for direct admin-to-user communication.",
@@ -180,6 +278,9 @@ export const skills: { label: string; items: string }[] = [
   { label: "Delivery", items: "AWS S3, Docker, Razorpay, webhooks, PM2" },
   { label: "Tools", items: "Git, Postman, SonarQube, cPanel" },
 ];
+
+/** Flat chip list for the About “THE STACK” row (reference-style). */
+export const stackChips = skills.flatMap((group) => group.items.split(", "));
 
 export const education = [
   {

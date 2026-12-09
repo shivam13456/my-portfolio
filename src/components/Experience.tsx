@@ -2,11 +2,13 @@ import { education, roles } from "@/lib/content";
 
 export function Experience() {
   return (
-    <section className="section" id="experience" aria-labelledby="experience-heading">
+    <section className="section exp-section" id="experience" aria-labelledby="experience-heading">
       <div className="wrap exp-layout">
         <header className="section-intro" data-reveal>
-          <p className="eyebrow">Experience</p>
-          <h2 id="experience-heading">Places this shipped</h2>
+          <p className="section-kicker">Experience</p>
+          <h2 id="experience-heading" className="display-title exp-title">
+            Places this shipped
+          </h2>
           <p>Two companies. EdTech now, real-time games before that.</p>
         </header>
 
@@ -27,6 +29,11 @@ export function Experience() {
                   </h3>
                   <p className="org">{role.company}</p>
                   <p className="job-line">{role.summary}</p>
+                  <ul className="job-points">
+                    {role.points.map((point) => (
+                      <li key={point}>{point}</li>
+                    ))}
+                  </ul>
                 </div>
               </article>
             ))}
@@ -34,7 +41,7 @@ export function Experience() {
 
           <div className="edu">
             {education.map((item) => (
-              <article key={item.school}>
+              <article key={item.school} data-reveal>
                 <p className="year">{item.year}</p>
                 <h3>{item.school}</h3>
                 <p>{item.detail}</p>

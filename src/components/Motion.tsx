@@ -1,48 +1,106 @@
 "use client";
 
 import { useEffect } from "react";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+
+gsap.registerPlugin(ScrollTrigger);
+
+function whenHeroReady(): Promise<void> {
+  return new Promise((resolve) => {
+    const hero = document.querySelector(".hero");
+    if (!hero || hero.classList.contains("hero-ready")) {
+      resolve();
+      return;
+    }
+    const obs = new MutationObserver(() => {
+      if (hero.classList.contains("hero-ready")) {
+        obs.disconnect();
+        resolve();
+      }
+    });
+    obs.observe(hero, { attributes: true, attributeFilter: ["class"] });
+    window.setTimeout(() => {
+      obs.disconnect();
+      resolve();
+    }, 8000);
+  });
+}
 
 export function Motion() {
   useEffect(() => {
-    const nodes = document.querySelectorAll<HTMLElement>("[data-reveal]");
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
     if (reduce) {
-      nodes.forEach((node) => node.classList.add("shown"));
+      document.querySelectorAll<HTMLElement>("[data-reveal]").forEach((n) => {
+        n.classList.add("shown");
+        n.style.opacity = "1";
+        n.style.transform = "none";
+      });
       return;
     }
 
-    const count = (node: Element) => {
-      node.querySelectorAll<HTMLElement>("[data-count]").forEach((el) => {
-        const target = Number(el.dataset.count);
-        const suffix = el.dataset.suffix ?? "";
-        if (!Number.isFinite(target)) return;
-        const start = performance.now();
-        const duration = 900;
-        const tick = (now: number) => {
-          const progress = Math.min(1, (now - start) / duration);
-          const eased = 1 - (1 - progress) ** 3;
-          el.textContent = `${Math.round(target * eased)}${suffix}`;
-          if (progress < 1) requestAnimationFrame(tick);
-        };
-        requestAnimationFrame(tick);
+    let ctx: gsap.Context | undefined;
+    let cancelled = false;
+
+    whenHeroReady().then(() => {
+      if (cancelled) return;
+
+      ctx = gsap.context(() => {
+        gsap.utils.toArray<HTMLElement>("[data-reveal]").forEach((node) => {
+          const isCard =
+            node.classList.contains("project-card") || node.classList.contains("service-card");
+
+          // Flat fade/slide only — rotateX/Y makes overlays and panels drift while scrolling.
+          gsap.fromTo(
+            node,
+            {
+              opacity: 0,
+              y: isCard ? 40 : 22,
+            },
+            {
+              opacity: 1,
+              y: 0,
+              duration: isCard ? 0.9 : 0.7,
+              ease: "power3.out",
+              immediateRender: false,
+              delay: (Number.parseFloat(getComputedStyle(node).getPropertyValue("--reveal")) || 0) / 1000,
+              scrollTrigger: {
+                trigger: node,
+                start: "top 90%",
+                once: true,
+                toggleActions: "play none none none",
+                onEnter: () => node.classList.add("shown"),
+              },
+            },
+          );
+        });
+
+        gsap.utils.toArray<HTMLElement>(".about-lit p, .about-lit strong").forEach((el) => {
+          gsap.fromTo(
+            el,
+            { opacity: 0.28 },
+            {
+              opacity: 1,
+              ease: "none",
+              immediateRender: false,
+              scrollTrigger: {
+                trigger: el,
+                start: "top 92%",
+                end: "top 50%",
+                scrub: true,
+              },
+            },
+          );
+        });
+
+        requestAnimationFrame(() => ScrollTrigger.refresh());
       });
+    });
+
+    return () => {
+      cancelled = true;
+      ctx?.revert();
     };
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (!entry.isIntersecting) continue;
-          entry.target.classList.add("shown");
-          count(entry.target);
-          observer.unobserve(entry.target);
-        }
-      },
-      { threshold: 0.16, rootMargin: "0px 0px -8% 0px" },
-    );
-
-    nodes.forEach((node) => observer.observe(node));
-    return () => observer.disconnect();
   }, []);
 
   return null;
